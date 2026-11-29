@@ -41,6 +41,13 @@ export default function Page() {
             les détails de leurs demandes et organiser leur traitement. Les informations envoyées au
             moyen du formulaire de contact servent à répondre aux messages.
           </p>
+          <h2>Mesure d’audience</h2>
+          <p>
+            Le site utilise Google Tag Manager pour charger Google Analytics 4 et mesurer la
+            fréquentation du site, notamment les pages consultées et les interactions avec les
+            contenus. Ces outils peuvent utiliser des cookies ou des identifiants en ligne et traiter
+            des données techniques de navigation.
+          </p>
           <h2>Votre panier</h2>
           <p>
             Le site peut conserver les références sélectionnées dans le stockage local de votre
