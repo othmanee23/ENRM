@@ -1,5 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { NextResponse } from 'next/server';
+import { createSupabasePublicClient } from '../../../lib/supabase/public';
 
 const CONTACT_RECIPIENT = 'Nizarafifi1551@gmail.com';
 const CONTACT_SENDER = 'contact@enrm.ma';
@@ -40,25 +41,55 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const name = typeof body.name === 'string' ? body.name.replace(/[\u0000-\u001f\u007f]/g, ' ').trim() : '';
+  const name =
+    typeof body.name === 'string' ? body.name.replace(/[\u0000-\u001f\u007f]/g, ' ').trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim() : '';
   const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
   const message = typeof body.message === 'string' ? body.message.trim() : '';
   if (
-    !name || name.length > 120 || !EMAIL_PATTERN.test(email) || email.length > 254 ||
-    phone.length > 30 || !message || message.length > 4000 || body.consent !== 'on'
+    !name ||
+    name.length > 120 ||
+    !EMAIL_PATTERN.test(email) ||
+    email.length > 254 ||
+    phone.length > 30 ||
+    !message ||
+    message.length > 4000 ||
+    body.consent !== 'on'
   ) {
-    return NextResponse.json({ error: 'Vérifiez les champs obligatoires du formulaire.' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'Vérifiez les champs obligatoires du formulaire.' },
+      { status: 400 },
+    );
   }
 
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return NextResponse.json(
+      { error: 'Le formulaire est temporairement indisponible.' },
+      { status: 503 },
+    );
+  }
+  const { error: saveError } = await supabase.rpc('submit_enrm_contact', {
+    p_name: name,
+    p_email: email,
+    p_phone: phone,
+    p_message: message,
+    p_consent: true,
+  });
+  if (saveError) {
+    console.error('[contact-save-failed]', saveError.code);
+    return NextResponse.json(
+      { error: 'Enregistrement impossible. Réessayez plus tard.' },
+      { status: 503 },
+    );
+  }
+
+  // Email is an additional notification after the message has been stored.
   try {
     const { env } = await getCloudflareContext({ async: true });
     const cloudflareEnv = env as typeof env & { EMAIL?: EmailBinding };
     if (!cloudflareEnv.EMAIL) {
-      return NextResponse.json(
-        { error: 'Le formulaire de contact est temporairement indisponible. Appelez-nous au +212 6 61 42 84 06.' },
-        { status: 503 },
-      );
+      return NextResponse.json({ ok: true });
     }
 
     await cloudflareEnv.EMAIL.send({
@@ -75,24 +106,6 @@ export async function POST(request: Request) {
         ? error.code
         : 'UNKNOWN';
     console.error('[contact-email-send-failed]', errorCode);
-
-    if (
-      ['E_SENDER_DOMAIN_NOT_AVAILABLE', 'E_SENDER_DOMAIN_NOT_CONFIGURED', 'E_EMAIL_SENDING_NOT_READY', 'E_SENDER_NOT_VERIFIED'].includes(errorCode)
-    ) {
-      return NextResponse.json(
-        { error: 'L’envoi des messages n’est pas encore activé pour ENRM dans Cloudflare Email Sending. Appelez-nous au +212 6 61 42 84 06.' },
-        { status: 503 },
-      );
-    }
-    if (['E_RECIPIENT_NOT_ALLOWED', 'E_RECIPIENT_PLAN_RESTRICTED'].includes(errorCode)) {
-      return NextResponse.json(
-        { error: 'La réception des messages n’est pas encore autorisée dans Cloudflare. Appelez-nous au +212 6 61 42 84 06.' },
-        { status: 503 },
-      );
-    }
-    return NextResponse.json(
-      { error: 'L’envoi a échoué. Réessayez plus tard ou appelez-nous au +212 6 61 42 84 06.' },
-      { status: 503 },
-    );
   }
+  return NextResponse.json({ ok: true });
 }

@@ -8,6 +8,7 @@ import { AdminCustomersPanel } from './AdminCustomersPanel';
 import { AdminCategoriesPanel } from './AdminCategoriesPanel';
 import { AdminDashboardPanel } from './AdminDashboardPanel';
 import { AdminEditorHost } from './AdminEditorHost';
+import { AdminContactPanel } from './AdminContactPanel';
 
 export function AdminWorkspace() {
   useEffect(() => {
@@ -91,6 +92,7 @@ export function AdminWorkspace() {
         <AdminCustomersPanel />
         <AdminCategoriesPanel />
         <AdminDashboardPanel />
+        <AdminContactPanel />
         <main id="workspace" tabIndex={-1}>
           <div className="loading">Chargement des données ENRM…</div>
         </main>

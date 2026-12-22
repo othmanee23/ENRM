@@ -5,6 +5,7 @@ import {
   ChartColumnIncreasing,
   ClipboardList,
   Layers3,
+  Mail,
   LayoutDashboard,
   Package,
   ShoppingBag,
@@ -19,6 +20,7 @@ const routes = [
   { id: 'categories', label: 'Catégories', Icon: Tags },
   { id: 'inventory', label: 'Stock & inventaire', Icon: Layers3 },
   { id: 'customers', label: 'Clients', Icon: UsersRound },
+  { id: 'contact', label: 'Messages', Icon: Mail },
   { id: 'analytics', label: 'Statistiques', Icon: ChartColumnIncreasing },
   { id: 'search', label: 'Recherche', Icon: ClipboardList, hidden: true },
 ];

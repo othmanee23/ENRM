@@ -1519,3 +1519,41 @@ p {
 .sidebar {
   padding-bottom: calc(20px + env(safe-area-inset-bottom));
 }
+.contact-inbox-item {
+  border-bottom: 1px solid #e4e8eb;
+}
+.contact-inbox-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.contact-inbox-toggle span,
+.contact-inbox-toggle small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.contact-inbox-toggle .badge {
+  display: inline-block;
+}
+.contact-inbox-toggle small {
+  color: #65747c;
+  margin-top: 4px;
+}
+.contact-inbox-detail {
+  padding: 0 24px 20px;
+  overflow-wrap: anywhere;
+}
+.contact-inbox-message {
+  white-space: pre-wrap;
+  margin: 14px 0;
+}
+.contact-inbox-detail a {
+  text-decoration: underline;
+}
